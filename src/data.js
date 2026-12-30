@@ -1,4 +1,3 @@
-// All portfolio content lives here. Edit this file to update the site.
 export const profile = {
   name: 'Balakumar V',
   role: 'Flutter developer',
@@ -9,28 +8,7 @@ export const profile = {
   github: 'https://github.com/balakumardeveloper',
 }
 
-// export const projects = [
-//   { id: 'syncmarts', name: 'Syncmarts', kind: 'Multi-vendor e-commerce', color: '#1457d9',
-//     stack: ['Flutter', 'REST API', 'Firebase', 'Google Maps'],
-//     points: ['Delivered three connected apps (User, Vendor, Delivery) on a shared backend with zone-based vendor allocation.',
-//       'Built cart, checkout, order tracking, and vendor and delivery management, with Google Maps and secure in-app payments.'],
-//     screen: { title: 'Track order', rows: ['Order placed', 'Vendor assigned by zone', 'Out for delivery'], action: 'View on map' } },
-//   { id: 'sigschool', name: 'SIG School', kind: 'School management ERP', color: '#6b3fd4',
-//     stack: ['Flutter', 'REST API', 'MySQL', 'Razorpay'],
-//     points: ['Built a multi-role ERP for students, teachers and admins with role-based access over REST APIs.',
-//       'Delivered attendance, homework, announcements and push notifications with a kid-friendly, theme-based student UI.'],
-//     screen: { title: 'Student home', rows: ['Attendance', 'Homework', 'Announcements'], action: 'Open today' } },
-//   { id: 'moskva', name: 'Moskva Hotel', kind: 'Room booking app', color: '#a3341f',
-//     stack: ['Flutter', 'Firebase', 'Razorpay'],
-//     points: ['Built the booking flow with authentication, room listing and real-time availability.',
-//       'Integrated Razorpay payments and automated invoices for completed bookings.'],
-//     screen: { title: 'Choose a room', rows: ['Room list', 'Live availability', 'Invoice after booking'], action: 'Book and pay' } },
-//   { id: 'crypto', name: 'Crypto Research', kind: 'Market data mini app', color: '#0b7a66',
-//     stack: ['Flutter', 'REST API', 'Node.js'],
-//     points: ['Built coin list, details, market stats, watchlist, search, filter, sort and price charts.',
-//       'Handled loading, error and empty states.'],
-//     screen: { title: 'Watchlist', rows: ['Search and filter', 'Market stats', 'Price charts'], action: 'Add coin' } },
-// ]
+
 export const projects = [
   { id: 'syncmarts', name: 'Syncmarts', kind: 'Multi-vendor e-commerce', color: '#1457d9',
     stack: ['Flutter', 'REST API', 'Firebase', 'Google Maps'],

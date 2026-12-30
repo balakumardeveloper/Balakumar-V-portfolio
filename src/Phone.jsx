@@ -1,8 +1,9 @@
 import { useMemo, useRef, useEffect } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
+// W and H are layout units. The real pixel size is W * scale by H * scale.
 const W = 512, H = 1088
 function box(g, x, y, w, h, r, fill) { g.fillStyle = fill; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill() }
 function text(g, s, x, y, size, color, weight = 600) {
@@ -10,9 +11,10 @@ function text(g, s, x, y, size, color, weight = 600) {
 }
 
 // Each layer is drawn on its own canvas so the phone can be pulled apart.
-function draw(layer, p) {
-  const c = document.createElement('canvas'); c.width = W; c.height = H
+function draw(layer, p, scale, anisotropy) {
+  const c = document.createElement('canvas'); c.width = Math.round(W * scale); c.height = Math.round(H * scale)
   const g = c.getContext('2d')
+  g.scale(c.width / W, c.height / H) // draw in layout units, rasterise at full resolution
   if (layer === 0) { // interface
     box(g, 0, 0, W, H, 56, '#f6f8fc'); box(g, 0, 0, W, 300, [56, 56, 0, 0], p.color)
     box(g, 186, 22, 140, 38, 19, '#0b1220')
@@ -34,14 +36,20 @@ function draw(layer, p) {
     box(g, 32, 40, W - 64, 190, 24, tint)
     text(g, info[0], 48, 122, 66, '#fff', 700); text(g, info[1], 48, 188, 36, '#fff')
   }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = anisotropy
   return t
 }
 
 function Model({ project, exploded, drag, still, fontsReady }) {
   const group = useRef(), layerRefs = useRef([])
-  const body = useMemo(() => new RoundedBoxGeometry(2.3, 4.7, 0.24, 6, 0.12), [])
-  const textures = useMemo(() => [0, 1, 2, 3].map((i) => draw(i, project)), [project, fontsReady])
+  const gl = useThree((state) => state.gl)
+  const body = useMemo(() => new RoundedBoxGeometry(2.3, 4.7, 0.24, 12, 0.12), [])
+  const textures = useMemo(() => {
+    const limit = gl.capabilities.maxTextureSize / H // never exceed what the GPU accepts
+    const anisotropy = gl.capabilities.getMaxAnisotropy()
+    // The front screen gets the most pixels; the simpler back layers need fewer.
+    return [0, 1, 2, 3].map((i) => draw(i, project, Math.min(i === 0 ? 2 : 1.5, limit), anisotropy))
+  }, [project, fontsReady, gl])
   useEffect(() => () => textures.forEach((t) => t.dispose()), [textures])
 
   useFrame(({ clock }, dt) => {
@@ -96,9 +104,9 @@ export default function Phone({ project, exploded, fontsReady }) {
   }
   return (
     <div className="stage" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-      onKeyDown={key} tabIndex={0} role="img"
+      onKeyDown={key} tabIndex={0} role="group"
       aria-label={`3D phone showing an illustration of ${project.name}. Drag or use arrow keys to rotate.`}>
-      <Canvas camera={{ position: [0, 0, 9], fov: 35 }} dpr={[1, 2]}
+      <Canvas camera={{ position: [0, 0, 9], fov: 35 }} dpr={[1, 2]} gl={{ antialias: true, powerPreference: 'high-performance' }}
         fallback={<p>3D view needs WebGL. Project details are listed below.</p>}>
         <ambientLight intensity={1.4} />
         <directionalLight position={[4, 5, 6]} intensity={2.5} />
